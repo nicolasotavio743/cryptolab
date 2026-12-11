@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CryptoLab – Laboratório de Criptografia</title>
+<style>
+:root{--bg:#f4f6fb;--cd:#fff;--tx:#1b2333;--mu:#5b667a;--pr:#2563eb;--ok:#15803d;--bad:#b91c1c;--bd:#dbe0ec;--cb:#eef1f8}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--cd:#171e2e;--tx:#e8ecf4;--mu:#9aa6bd;--pr:#60a5fa;--ok:#4ade80;--bad:#f87171;--bd:#2a3550;--cb:#0c111c}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:18px 24px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff}
+h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:14px 24px 0}
+nav button{padding:8px 14px;border:1px solid var(--bd);border-bottom:0;border-radius:8px 8px 0 0;background:var(--cd);color:var(--mu);cursor:pointer;font:inherit}
+nav button.on{color:var(--pr);font-weight:600;box-shadow:inset 0 3px 0 var(--pr)}
+main{padding:0 24px 40px}
+.tab{background:var(--cd);border:1px solid var(--bd);border-radius:0 8px 8px 8px;padding:18px 22px;max-width:980px}
+h2{margin:0 0 4px;font-size:18px}h3{font-size:15px;margin:22px 0 6px}
+.mu{color:var(--mu);font-size:13px;margin:0 0 12px}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+textarea,input{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--cb);color:var(--tx);font:13px/1.4 ui-monospace,Consolas,monospace}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.row>input{flex:1;min-width:200px;width:auto}
+button.b{padding:8px 14px;border:1px solid var(--bd);border-radius:6px;background:var(--cd);color:var(--tx);cursor:pointer;font:inherit;font-size:13px}
+button.b.p{background:var(--pr);border-color:var(--pr);color:#fff}
+button.b.w{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.5}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:14px 0}
+.st{flex:1;min-width:150px;max-width:260px;border:2px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--cb)}
+.st b{display:block;font-size:12px;color:var(--mu)}.st code{font-size:12px;word-break:break-all}
+.st.ok{border-color:var(--ok)}.st.bad{border-color:var(--bad)}.ar{align-self:center;font-size:20px;color:var(--mu)}
+.out{background:var(--cb);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;font-size:13px;margin-top:8px}
+.out:empty{display:none}.out p{margin:6px 0}.out code{word-break:break-all;font-size:12px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}th,td{border:1px solid var(--bd);padding:5px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+svg{width:100%;max-width:640px;height:auto;display:block}
+.gl{stroke:var(--bd)}.ga{fill:var(--mu);font-size:10.5px}.gt{fill:var(--tx);font-size:13px;font-weight:600}
+.lg span{display:inline-block;margin-right:14px;font-size:12px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cnt{font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header><h1>🔐 CryptoLab – Laboratório de Criptografia</h1>
+<p>AES-256-GCM (simétrica) · RSA-2048 OAEP/SHA-256 (assimétrica) · criptografia híbrida · tudo roda no seu navegador (Web Crypto API)</p></header>
+<nav>
+<button onclick="tab(0)">1 · Simétrica</button><button onclick="tab(1)">2 · Assimétrica</button>
+<button onclick="tab(2)">3 · Eve (ataque)</button><button onclick="tab(3)">4 · Gráficos</button><button onclick="tab(4)">5 · Híbrida</button>
+</nav>
+<main>
+
+<section class="tab">
+<h2>Criptografia simétrica — AES-256-GCM</h2>
+<p class="mu">A <b>mesma chave</b> cifra e decifra. O GCM também autentica: com a chave errada a decifragem falha, em vez de devolver lixo.</p>
+<label for="m1">Mensagem</label><textarea id="m1">Relatório confidencial: o servidor será migrado às 23h.</textarea>
+<label for="k1">Chave secreta (256 bits = 64 caracteres hexadecimais) — gere uma ou informe a sua</label>
+<div class="row"><input id="k1" spellcheck="false"><button class="b" onclick="genK()">🎲 Gerar chave</button></div>
+<div class="row"><button class="b p" onclick="symEnc()">🔒 Criptografar</button><button class="b" onclick="symDec()">🔓 Descriptografar com a chave do campo</button><button class="b w" onclick="symWrong()">⚠ Tentar com chave errada</button></div>
+<div class="flow" id="f1"></div><div class="out" id="o1"></div>
+</section>
+
+<section class="tab">
+<h2>Criptografia assimétrica — Alice → Bob (RSA-OAEP, SHA-256)</h2>
+<p class="mu">Bob gera um par de chaves. A <b>pública</b> pode ser distribuída; a <b>privada</b> nunca sai de Bob (aqui ela é marcada como não exportável).</p>
+<div class="row"><button class="b p" onclick="pairGen()">🔑 1. Gerar par de chaves de Bob</button><button class="b" onclick="tryExport()">Tentar exportar a chave privada</button></div>
+<label for="pub">Chave pública de Bob (pode ser compartilhada)</label><textarea id="pub" readonly rows="5" placeholder="Clique em 'Gerar par de chaves'"></textarea>
+<p class="mu">🔒 Chave privada de Bob: guardada somente dentro do navegador e não exibida.</p>
+<label for="m2">Mensagem de Alice para Bob <span class="cnt" id="c2"></span></label><textarea id="m2">Bob, a senha do cofre é 4821.</textarea>
+<div class="row"><button class="b p" onclick="rsaEnc()">2. Alice criptografa (chave pública)</button><button class="b" onclick="rsaDec()">3. Bob descriptografa (chave privada)</button><button class="b w" onclick="rsaWrong()">⚠ Tentar com outra chave privada</button></div>
+<div class="flow" id="f2"></div><div class="out" id="o2"></div>
+</section>
+
+<section class="tab">
+<h2>Demonstração de segurança — Eve intercepta a mensagem</h2>
+<p class="mu">Eve consegue <b>ver</b> tudo o que trafega pela rede, mas não possui as chaves secretas/privadas.</p>
+<label for="m3">Mensagem de Alice (até 190 bytes)</label><textarea id="m3">Reunião secreta às 15h na sala 3. Senha do cofre: 4821.</textarea>
+<div class="row"><button class="b p" onclick="eveRun()">▶ Executar simulação</button></div>
+<div class="out" id="o3"></div>
+</section>
+
+<section class="tab">
+<h2>Gráficos e análise comparativa</h2>
+<p class="mu">Mede cifrar/decifrar com mensagens de ~50, ~500 e ~2.000 caracteres (média de várias repetições). RSA direto só cifra 190 bytes por vez, então é aplicado em blocos.</p>
+<div class="row"><button class="b p" id="bb" onclick="bench()">▶ Executar testes</button><button class="b" onclick="csv()">⬇ Baixar resultados (CSV)</button>
+<label style="margin:0;font-weight:400"><input type="checkbox" id="lg" style="width:auto" onchange="draw()"> escala logarítmica</label></div>
+<div class="out" id="st"></div>
+<div id="gr" hidden>
+<h3>Gráfico 1 – Comparação do tempo de execução</h3>
+<p class="row" style="margin:0">Tamanho da mensagem: <select id="sz" onchange="draw()"><option value="0">~50</option><option value="1" selected>~500</option><option value="2">~2.000</option></select></p>
+<div id="g1"></div>
+<h3>Gráfico 2 – Tamanho da mensagem e tempo de processamento</h3><div id="g2"></div>
+<div class="lg" id="lgd"></div>
+<h3>Tabela de resultados</h3><div id="tb"></div><div class="out" id="an"></div>
+</div>
+</section>
+
+<section class="tab">
+<h2>Criptografia híbrida — o melhor dos dois mundos</h2>
+<p class="mu">AES cifra a mensagem grande (rápido); RSA protege apenas a chave AES de 32 bytes (resolve a troca de chaves).</p>
+<label for="m4">Mensagem grande de Alice <span class="cnt" id="c4"></span></label><textarea id="m4" rows="5"></textarea>
+<div class="row"><button class="b" onclick="$('m4').value=sample(2000);cnt()">Preencher com 2.000 caracteres</button><button class="b p" onclick="hybRun()">▶ Alice envia → Bob recebe</button></div>
+<div class="flow" id="f4"></div><div class="out" id="o4"></div>
+</section>
+</main>
+
+<script>
+/* ===== Utilitários ===== */
+const $=i=>document.getElementById(i), enc=new TextEncoder(), dec=new TextDecoder();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cut=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
+const b64=b=>{let s='';for(const x of new Uint8Array(b))s+=String.fromCharCode(x);return btoa(s)};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
+const sample=n=>('CryptoLab: mensagem confidencial de teste para medir desempenho. '.repeat(Math.ceil(n/50)+1)).slice(0,n);
+const out=(i,h)=>$(i).innerHTML=h;
+const bad=e=>`<p class="bad">✗ ${esc(e.name)}: ${esc(e.message||'a operação falhou')}</p>`;
+const flow=(i,a)=>$(i).innerHTML=a.map(s=>`<div class="st ${s.c||''}"><b>${s.t}</b><code>${esc(cut(s.v,60))}</code></div>`).join('<span class="ar">→</span>');
+const pem=b=>'-----BEGIN PUBLIC KEY-----\n'+b64(b).match(/.{1,64}/g).join('\n')+'\n-----END PUBLIC KEY-----';
+const OAEP={name:'RSA-OAEP'}, MAXRSA=190; /* 2048 bits − 2×32 (SHA-256) − 2 = 190 bytes */
+function tab(i){document.querySelectorAll('.tab').forEach((e,j)=>e.hidden=j!=i);document.querySelectorAll('nav button').forEach((e,j)=>e.classList.toggle('on',j==i))}
+
+/* ===== Primitivas criptográficas ===== */
+const impKey=h=>{if(!/^[0-9a-fA-F]{64}$/.test(h.trim()))throw new Error('A chave deve ter exatamente 64 caracteres hexadecimais (256 bits).');
+  return crypto.subtle.importKey('raw',unhex(h.trim()),'AES-GCM',false,['encrypt','decrypt'])};
+async function aesEnc(key,txt){const iv=crypto.getRandomValues(new Uint8Array(12)); /* IV novo a cada mensagem */
+  return{iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(txt))}}
+async function aesDec(key,iv,ct){return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct))}
+const rsaPair=()=>crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['encrypt','decrypt']);
+let bob=null;const getBob=async()=>{if(!bob){bob=await rsaPair();$('pub').value=pem(await crypto.subtle.exportKey('spki',bob.publicKey))}return bob};
+async function hybEnc(msg,pub){const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+  const raw=await crypto.subtle.exportKey('raw',k),e=await aesEnc(k,msg);
+  return{iv:e.iv,ct:e.ct,raw,w:await crypto.subtle.encrypt(OAEP,pub,raw)}}
+async function hybDec(p,priv){const raw=await crypto.subtle.decrypt(OAEP,priv,p.w);
+  const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return{raw,plain:await aesDec(k,p.iv,p.ct)}}
+
+/* ===== 1. Simétrica ===== */
+let S=null;
+const genK=()=>$('k1').value=hex(crypto.getRandomValues(new Uint8Array(32)));
+async function symEnc(){try{if(!$('k1').value.trim())genK();const m=$('m1').value,key=await impKey($('k1').value),r=await aesEnc(key,m);S=r;
+  const c=b64(r.ct);
+  flow('f1',[{t:'Mensagem original',v:m},{t:'AES-256-GCM + chave + IV',v:'IV: '+b64(r.iv)},{t:'Texto criptografado',v:c,c:'ok'}]);
+  out('o1',`<p><b>Texto criptografado (Base64):</b><br><code>${esc(c)}</code></p><p>Original: ${m.length} caracteres · Criptografado: ${r.ct.byteLength} bytes (mensagem + 16 bytes da etiqueta de autenticação).</p>
+  <p class="${c!==m?'ok':'bad'}">${c!==m?'✓':'✗'} O texto criptografado é diferente do original.</p>`)}catch(e){out('o1',bad(e))}}
+async function symDec(){try{if(!S)return out('o1','<p class="bad">Criptografe uma mensagem primeiro.</p>');
+  const p=await aesDec(await impKey($('k1').value),S.iv,S.ct);
+  flow('f1',[{t:'Texto criptografado',v:b64(S.ct)},{t:'AES-256-GCM + MESMA chave',v:'chave: '+cut($('k1').value,16)},{t:'Mensagem recuperada',v:p,c:'ok'}]);
+  out('o1',`<p class="ok">✓ Chave correta: mensagem recuperada com sucesso.</p><p><code>${esc(p)}</code></p>`)}
+  catch(e){flow('f1',[{t:'Texto criptografado',v:b64(S.ct)},{t:'AES-256-GCM + chave do campo',v:cut($('k1').value,16)},{t:'Resultado',v:'FALHA',c:'bad'}]);
+  out('o1',`<p class="bad">✗ Não foi possível descriptografar (${esc(e.name)}). A chave do campo não é a mesma usada para criptografar.</p>`)}}
+async function symWrong(){if(!S)return out('o1','<p class="bad">Criptografe uma mensagem primeiro.</p>');
+  const wk=hex(crypto.getRandomValues(new Uint8Array(32)));
+  try{await aesDec(await impKey(wk),S.iv,S.ct);out('o1','<p class="bad">Inesperado: decifrou.</p>')}
+  catch(e){flow('f1',[{t:'Texto criptografado',v:b64(S.ct)},{t:'AES-GCM + chave ERRADA',v:cut(wk,16),c:'bad'},{t:'Resultado',v:'Nada recuperado',c:'bad'}]);
+  out('o1',`<p class="bad">✗ Com a chave errada a mensagem NÃO é recuperada (${esc(e.name)}: a etiqueta de autenticação do GCM não confere).</p><p>Chave errada usada: <code>${wk}</code></p>`)}}
+
+/* ===== 2. Assimétrica ===== */
+let C2=null;
+const cnt=()=>{const a=enc.encode($('m2').value).length,b=enc.encode($('m4').value).length;
+  $('c2').innerHTML=`(${a}/${MAXRSA} bytes${a>MAXRSA?' — excede o limite do RSA!':''})`;$('c4').textContent=`(${b} bytes)`};
+async function pairGen(){bob=null;await getBob();C2=null;flow('f2',[{t:'Bob',v:'par de chaves RSA-2048 gerado'},{t:'Chave pública',v:'compartilhada (ver acima)',c:'ok'},{t:'Chave privada',v:'🔒 só com Bob',c:'ok'}]);out('o2','')}
+async function tryExport(){const b=await getBob();try{await crypto.subtle.exportKey('pkcs8',b.privateKey);out('o2','<p class="bad">Exportou?!</p>')}
+  catch(e){out('o2',`<p class="ok">✓ Tentativa de exportar a chave privada bloqueada (${esc(e.name)}): ela permanece protegida com o proprietário.</p>`)}}
+async function rsaEnc(){try{const b=await getBob(),m=$('m2').value,by=enc.encode(m);
+  if(by.length>MAXRSA)throw new Error(`RSA-OAEP/SHA-256 com chave de 2048 bits cifra no máximo ${MAXRSA} bytes (a mensagem tem ${by.length}). Para mensagens maiores use a aba Híbrida.`);
+  C2=await crypto.subtle.encrypt(OAEP,b.publicKey,by);
+  flow('f2',[{t:'Alice escreve',v:m},{t:'RSA-OAEP + chave PÚBLICA de Bob',v:'cifra com a pública',c:''},{t:'Texto criptografado',v:b64(C2),c:'ok'}]);
+  out('o2',`<p><b>Enviado a Bob (Base64, ${C2.byteLength} bytes):</b><br><code>${esc(b64(C2))}</code></p>`)}catch(e){out('o2',bad(e))}}
+async function rsaDec(){if(!C2)return out('o2','<p class="bad">Alice precisa criptografar primeiro.</p>');
+  try{const p=dec.decode(await crypto.subtle.decrypt(OAEP,(await getBob()).privateKey,C2));
+  flow('f2',[{t:'Bob recebe',v:b64(C2)},{t:'RSA-OAEP + chave PRIVADA de Bob',v:'decifra com a privada'},{t:'Mensagem recuperada',v:p,c:'ok'}]);
+  out('o2',`<p class="ok">✓ Bob recuperou a mensagem com a chave privada correspondente.</p><p><code>${esc(p)}</code></p>`)}catch(e){out('o2',bad(e))}}
+async function rsaWrong(){if(!C2)return out('o2','<p class="bad">Alice precisa criptografar primeiro.</p>');
+  out('o2','Gerando outro par de chaves…');const other=await rsaPair();
+  try{await crypto.subtle.decrypt(OAEP,other.privateKey,C2);out('o2','<p class="bad">Inesperado.</p>')}
+  catch(e){flow('f2',[{t:'Texto criptografado',v:b64(C2)},{t:'RSA-OAEP + chave privada DIFERENTE',v:'chave de outra pessoa',c:'bad'},{t:'Resultado',v:'Falha ao descriptografar',c:'bad'}]);
+  out('o2',`<p class="bad">✗ Uma chave privada diferente NÃO consegue descriptografar (${esc(e.name)}).</p>`)}}
+
+/* ===== 3. Eve ===== */
+async function eveRun(){const o='o3';try{const m=$('m3').value,by=enc.encode(m);
+  if(by.length>MAXRSA)throw new Error(`Use até ${MAXRSA} bytes (a mensagem tem ${by.length}).`);
+  out(o,'Executando…');const b=await getBob(),ak=await impKey(hex(crypto.getRandomValues(new Uint8Array(32))));
+  const rc=await crypto.subtle.encrypt(OAEP,b.publicKey,by),ac=await aesEnc(ak,m);
+  const tent=[];const tr=async(nome,fn)=>{try{await fn();tent.push([nome,'<span class="bad">decifrou?!</span>'])}catch(e){tent.push([nome,`<span class="ok">✗ falhou (${esc(e.name)})</span>`])}};
+  await tr('RSA: decifrar com a chave privada de Eve (par diferente do de Bob)',async()=>crypto.subtle.decrypt(OAEP,(await rsaPair()).privateKey,rc));
+  await tr('RSA: decifrar usando a chave PÚBLICA de Bob (que Eve conhece)',()=>crypto.subtle.decrypt(OAEP,b.publicKey,rc));
+  await tr('AES-GCM: decifrar com uma chave AES chutada por Eve',async()=>aesDec(await impKey(hex(crypto.getRandomValues(new Uint8Array(32)))),ac.iv,ac.ct));
+  const bobMsg=dec.decode(await crypto.subtle.decrypt(OAEP,b.privateKey,rc));
+  out(o,`<h3>1. Mensagem original (Alice)</h3><p><code>${esc(m)}</code></p>
+  <h3>2. Conteúdo criptografado (trafegando na rede)</h3><p>RSA-OAEP: <code>${esc(cut(b64(rc),120))}</code><br>AES-GCM: <code>${esc(cut(b64(ac.ct),120))}</code></p>
+  <h3>3. O que Eve consegue visualizar</h3><p>✔ Os bytes criptografados acima (tamanho, algoritmo, IV <code>${b64(ac.iv)}</code>) e a chave pública de Bob.<br>✘ Não vê: a mensagem, a chave AES e a chave privada de Bob.</p>
+  <h3>4. Tentativas de descriptografia sem a chave correta</h3><table>${tent.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('')}</table>
+  <h3>5. Resultado</h3><p class="ok">✓ Eve teve acesso ao conteúdo criptografado, mas não à informação original.</p>
+  <p>Já Bob, com a chave privada correta, recupera: <code>${esc(bobMsg)}</code></p>`)}catch(e){out(o,bad(e))}}
+
+/* ===== 4. Benchmark e gráficos ===== */
+let R=null;
+const blocks=b=>{const a=[];for(let i=0;i<b.length;i+=MAXRSA)a.push(b.slice(i,i+MAXRSA));return a};
+async function timeit(fn,reps){await fn();const t=performance.now();for(let i=0;i<reps;i++)await fn();return(performance.now()-t)/reps}
+async function bench(){const btn=$('bb');btn.disabled=true;try{const bk=await getBob(),ak=await impKey(hex(crypto.getRandomValues(new Uint8Array(32))));R=[];
+  for(const n of[50,500,2000]){out('st',`Testando mensagem de ${n} caracteres…`);await new Promise(r=>setTimeout(r,30));
+    const msg=sample(n),by=enc.encode(msg),bl=blocks(by),e=await aesEnc(ak,msg);
+    const cts=[];for(const x of bl)cts.push(await crypto.subtle.encrypt(OAEP,bk.publicKey,x));const hp=await hybEnc(msg,bk.publicKey);
+    R.push({n,blocks:bl.length,
+      sym:[await timeit(()=>aesEnc(ak,msg),300),await timeit(()=>aesDec(ak,e.iv,e.ct),300)],
+      asy:[await timeit(async()=>{for(const x of bl)await crypto.subtle.encrypt(OAEP,bk.publicKey,x)},10),await timeit(async()=>{for(const c of cts)await crypto.subtle.decrypt(OAEP,bk.privateKey,c)},5)],
+      hyb:[await timeit(()=>hybEnc(msg,bk.publicKey),10),await timeit(()=>hybDec(hp,bk.privateKey),10)],
+      sz:[e.ct.byteLength,cts.length*256,hp.ct.byteLength+hp.w.byteLength]})}
+  out('st','✓ Testes concluídos.');$('gr').hidden=false;draw()}catch(e){out('st',bad(e))}btn.disabled=false}
+const COL=['#2563eb','#dc2626','#16a34a'],NM=['Simétrica (AES-GCM)','Assimétrica (RSA-OAEP em blocos)','Híbrida (AES + RSA)'],KS=['sym','asy','hyb'];
+const fmt=v=>v===0?'0':v>=100?v.toFixed(0):v>=1?v.toFixed(1):v.toFixed(3);
+function chart(id,o){const W=640,H=320,L=64,Rr=14,T=30,B=44,pw=W-L-Rr,ph=H-T-B,S=o.series,n=o.labels.length,all=S.flatMap(s=>s.vals),mx=Math.max(...all);
+  const F=o.log?v=>Math.log10(Math.max(v,.001)):v=>v;let lo=0,hi=mx*1.12||1;const tk=[];
+  if(o.log){lo=-3;hi=Math.max(Math.ceil(Math.log10(mx)),-2);for(let k=lo;k<=hi;k++)tk.push(Math.pow(10,k))}else for(let i=0;i<=4;i++)tk.push(hi*i/4);
+  const y=v=>T+ph*(1-(F(v)-lo)/(hi-lo)),gw=pw/n;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.title}"><text x="${L}" y="16" class="gt">${o.title}</text>`;
+  tk.forEach(t=>s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(t)}" y2="${y(t)}" class="gl"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" class="ga">${fmt(t)} ms</text>`);
+  if(o.type=='bar'){const bw=gw*.7/S.length;S.forEach((se,j)=>se.vals.forEach((v,i)=>{const x=L+i*gw+gw*.15+j*bw,yy=y(v);
+    s+=`<rect x="${x}" y="${yy}" width="${bw-3}" height="${T+ph-yy}" fill="${se.color}" rx="3"/><text x="${x+(bw-3)/2}" y="${yy-4}" text-anchor="middle" class="ga">${fmt(v)}</text>`}))}
+  else S.forEach(se=>{const p=se.vals.map((v,i)=>[L+gw*(i+.5),y(v)]);
+    s+=`<polyline fill="none" stroke="${se.color}" stroke-width="2.5" points="${p.map(q=>q.join(',')).join(' ')}"/>`+p.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${se.color}"><title>${se.name}: ${se.vals[i].toFixed(3)} ms</title></circle>`).join('')});
+  o.labels.forEach((l,i)=>s+=`<text x="${L+gw*(i+.5)}" y="${H-B+18}" text-anchor="middle" class="ga">${l}</text>`);
+  $(id).innerHTML=s+`<text x="${L+pw/2}" y="${H-6}" text-anchor="middle" class="ga">${o.xt}</text></svg>`}
+function draw(){if(!R)return;const lg=$('lg').checked,r=R[+$('sz').value],tot=a=>a[0]+a[1];
+  chart('g1',{type:'bar',title:`Gráfico 1 – Tempo médio por operação (mensagem de ~${r.n} caracteres)`,labels:['Criptografar','Descriptografar'],xt:'Operação',log:lg,
+    series:KS.map((k,i)=>({name:NM[i],color:COL[i],vals:r[k]}))});
+  chart('g2',{type:'line',title:'Gráfico 2 – Tempo total (criptografar + descriptografar) × tamanho',labels:R.map(x=>x.n+' caracteres'),xt:'Tamanho da mensagem',log:lg,
+    series:KS.map((k,i)=>({name:NM[i],color:COL[i],vals:R.map(x=>tot(x[k]))}))});
+  $('lgd').innerHTML=NM.map((n,i)=>`<span><i style="background:${COL[i]}"></i>${n}</span>`).join('');
+  const f=v=>v.toFixed(3);
+  $('tb').innerHTML=`<table><tr><th>Tamanho</th><th>Blocos RSA</th>${NM.map(n=>`<th>${n.split(' (')[0]}: cifrar / decifrar (ms)</th>`).join('')}<th>Bytes cifrados (S / A / H)</th></tr>`+
+    R.map(x=>`<tr><td>${x.n} car.</td><td>${x.blocks}</td>${KS.map(k=>`<td>${f(x[k][0])} / ${f(x[k][1])}</td>`).join('')}<td>${x.sz.join(' / ')}</td></tr>`).join('')+'</table>';
+  const a=R[0],c=R[2],g=(k)=>(tot(c[k])/tot(a[k])).toFixed(1);
+  $('an').innerHTML=`<p><b>Leitura automática dos resultados:</b></p>
+  <p>• Com ${c.n} caracteres, o RSA em blocos levou ${(tot(c.asy)/tot(c.sym)).toFixed(0)}× o tempo do AES-GCM. Ao ir de ${a.n} para ${c.n} caracteres o tempo total cresceu ${g('sym')}× no AES, ${g('asy')}× no RSA (de ${a.blocks} para ${c.blocks} blocos) e ${g('hyb')}× na híbrida.</p>
+  <p>• O RSA faz exponenciação modular com números de 2048 bits, e a decifragem (chave privada) é a etapa mais cara; além disso o custo se repete a cada bloco de ${MAXRSA} bytes. O AES usa operações simples sobre blocos e é acelerado por hardware.</p>
+  <p>• A híbrida usa o RSA uma única vez (só 32 bytes: a chave AES), por isso seu tempo varia pouco com o tamanho — vantagem prática: velocidade do AES + troca segura de chaves do RSA.</p>
+  <p class="mu">Tempos são médias de várias repetições e variam entre execuções/computadores; repita os testes e use os números da sua máquina no relatório.</p>`}
+function csv(){if(!R)return alert('Execute os testes primeiro.');let c='tamanho_caracteres;blocos_rsa;sim_cifrar_ms;sim_decifrar_ms;asi_cifrar_ms;asi_decifrar_ms;hib_cifrar_ms;hib_decifrar_ms\n';
+  R.forEach(r=>c+=[r.n,r.blocks,...r.sym,...r.asy,...r.hyb].map(x=>x%1?x.toFixed(4).replace('.',','):x).join(';')+'\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='cryptolab_resultados.csv';a.click()}
+
+/* ===== 5. Híbrida ===== */
+async function hybRun(){try{const m=$('m4').value||sample(2000);if(!$('m4').value){$('m4').value=m;cnt()}out('o4','Executando…');
+  const b=await getBob(),p=await hybEnc(m,b.publicKey),n=enc.encode(m).length,r=await hybDec(p,b.privateKey),ok=r.plain===m;
+  flow('f4',[{t:'1. Chave AES aleatória (Alice)',v:hex(p.raw)},{t:'2. AES-GCM cifra a mensagem',v:b64(p.ct)},{t:'3. RSA (pública de Bob) protege a chave AES',v:b64(p.w)},{t:'5. Bob recupera a chave AES',v:hex(r.raw),c:'ok'},{t:'6. AES decifra a mensagem',v:r.plain,c:ok?'ok':'bad'}]);
+  out('o4',`<p><b>4. Enviado a Bob:</b> mensagem criptografada (${p.ct.byteLength} bytes) + chave AES protegida (${p.w.byteLength} bytes) + IV.</p>
+  <p class="${ok?'ok':'bad'}">${ok?'✓':'✗'} Mensagem de ${n} bytes ${ok?'recuperada integralmente':'NÃO recuperada'} por Bob.</p>
+  <p>Só com RSA seriam necessários ${Math.ceil(n/MAXRSA)} blocos de ${MAXRSA} bytes; na híbrida o RSA é usado uma única vez, sobre 32 bytes.</p>`)}catch(e){out('o4',bad(e))}}
+
+/* ===== Inicialização ===== */
+$('m2').oninput=cnt;$('m4').oninput=cnt;genK();cnt();tab(0);
+</script>
+</body>
+</html>
